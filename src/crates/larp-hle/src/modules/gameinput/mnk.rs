@@ -477,7 +477,10 @@ pub(super) fn sample(keys: &[KeyState]) -> Option<PadState> {
         _ if is_mouse_button(vk) => swallowed & (1 << vk) == 0 && (latched(vk) || physical & (1 << vk) != 0),
         _ => key_held(keys, vk),
     };
-    let axes = b.axes.each_ref().map(|keys| u8::from(keys.iter().copied().any(held)) as f32);
+    let claimed = super::nativekeys::claimed();
+    let axes = b.axes
+        .each_ref()
+        .map(|keys| u8::from(keys.iter().copied().filter(|vk| !claimed.contains(vk)).any(held)) as f32);
     // In the driver's seat a pad's triggers are the throttle and brake, and the
     // left stick only steers: W and S (MoveUp, MoveDown) drive RT and LT there,
     // as bindings.ini and KEYBOARD.txt say, and A and D still steer. Aircraft
@@ -491,8 +494,12 @@ pub(super) fn sample(keys: &[KeyState]) -> Option<PadState> {
     let moving = axes[2..6].iter().any(|a| *a != 0.0);
     let sprint_wanted = ui == UiMode::None && moving && b.sprint.iter().copied().any(held);
     let sprint_buttons = lock_sprint().step(sprint_wanted, now, b.sprint_mode);
-    Some(PadState {
-        buttons: b.buttons.iter().filter(|(vk, _)| held(*vk)).fold(ui_pad.buttons, |v, (_, bit)| v | bit)
+    let mut pad = PadState {
+        buttons: b
+            .buttons
+            .iter()
+            .filter(|(vk, _)| !claimed.contains(vk) && held(*vk))
+            .fold(ui_pad.buttons, |v, (_, bit)| v | bit)
             | sprint_buttons,
         left_trigger: left_trigger.max(ui_pad.left_trigger),
         right_trigger: right_trigger.max(ui_pad.right_trigger),
@@ -501,7 +508,19 @@ pub(super) fn sample(keys: &[KeyState]) -> Option<PadState> {
         // The look keys over the mouse while one is held.
         right_x: if axes[7] - axes[6] != 0.0 { axes[7] - axes[6] } else { m.stick[0] },
         right_y: if axes[9] - axes[8] != 0.0 { axes[9] - axes[8] } else { m.stick[1] },
-    })
+    };
+    // Vertex's native keys on top: the file's keys press the pad per place
+    // (in a vehicle, on foot, in the game's menus), the bindings' keys
+    // staying out of their way.
+    if super::nativekeys::enabled() {
+        let menu = ui != UiMode::None || crate::mouselook::menu_or_paused().is_some();
+        let vehicle = crate::mouselook::vehicle_seat() != crate::mouselook::VehicleSeat::None;
+        for vk in claimed {
+            super::nativekeys::apply(&mut pad, *vk, held(*vk), menu, vehicle);
+        }
+        super::nativekeys::cap_walk(&mut pad, menu, vehicle);
+    }
+    Some(pad)
 }
 
 

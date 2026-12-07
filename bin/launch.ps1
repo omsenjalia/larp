@@ -39,6 +39,13 @@ if ($owned.Count) { $env:LARP_OWNED = ($owned | ForEach-Object { $Addons[$_].id 
 # fixed keyboard table.
 $bindings = Join-Path $here 'bindings.ini'
 if (Test-Path $bindings) { $env:LARP_MNK_BINDINGS = $bindings }
+# Vertex's native keys (data\native-keys.txt): the file's keys press the pad per place, in a
+# vehicle, on foot and in the game's menus. 1 is the pack's file (default); a path uses that
+# file; 0 keeps them off. NATIVE-KEYS.md has the map.
+if ($opt['native_keys'] -ne '0') {
+    $nativeKeys = if ($opt['native_keys'] -and ($opt['native_keys'] -ne '1')) { $opt['native_keys'] } else { Join-Path $here 'data\native-keys.txt' }
+    if (Test-Path $nativeKeys) { $env:LARP_NATIVE_KEYS = $nativeKeys }
+}
 # The pipeline warm-up: 1 keeps the title at its menu until the listed pipelines of earlier runs are
 # made (long on a first start and after a driver update); 0 starts it at once and makes them as the
 # world asks, with no wait at the menu.

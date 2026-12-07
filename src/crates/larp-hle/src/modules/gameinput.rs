@@ -33,6 +33,7 @@ use crate::{HleExport, HleModule};
 
 pub(crate) mod menumouse;
 pub(crate) mod mnk;
+pub(crate) mod nativekeys;
 pub(crate) use mnk::aim_settings;
 
 /// The F10 settings menu has the input.

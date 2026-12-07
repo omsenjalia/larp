@@ -1,5 +1,9 @@
 # Mouse and keyboard for larp (CNF), ported from Darner
 
+> **Vertex's native keys** (`native-keys.txt`, one button per key per place, walk on N and
+> RightAlt, live re-read) are now the pack's key map — see **[NATIVE-KEYS.md](NATIVE-KEYS.md)**.
+> This file describes the mouse-and-keyboard system they drive.
+
 Native **1:1 mouse aiming** and **keyboard key prompts** for larp, off by default (`LARP_MNK=1`
 turns them on; the pack's `options.ini` does it with `mouse_keyboard = 1`, which `bin\launch.ps1`
 hands on as `LARP_MNK`). The code is Darner's (TrustNo1, GPL-3.0), moved into larp and wired to its
