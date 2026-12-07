@@ -833,7 +833,13 @@ pub(crate) fn created(p: Pending) -> Arc<Pending> {
 /// variant drew to the two six-target sets, which 6,924 of the listed
 /// creations do.
 fn listed() {
-    HOLD.store(true, Ordering::Relaxed);
+    HOLD.store(hold_at_menu(), Ordering::Relaxed);
+    if !HOLD.load(Ordering::Relaxed) {
+        tracing::info!(
+            "pipelines: not held at the menu (LARP_PIPELINE_HOLD=0): the listed ones are made beside the \
+             title, and a draw that needs one still being made waits for it"
+        );
+    }
     let spawned = std::thread::Builder::new().name("larp-pipelines-listed".into()).spawn(|| {
         let began = Instant::now();
         let list = super::created::list();
@@ -881,6 +887,14 @@ fn listed() {
         LISTED_QUEUED.store(true, Ordering::Relaxed);
     }
     progress();
+}
+
+/// Whether the title is kept at its menu until the listed pipelines are made
+/// (`LARP_PIPELINE_HOLD=0` turns it off: the queue is worked through beside the title,
+/// and a draw or dispatch that needs one still being made waits for it, as it does in
+/// a first run with no list).
+fn hold_at_menu() -> bool {
+    std::env::var_os("LARP_PIPELINE_HOLD").is_none_or(|v| v != "0")
 }
 
 /// Whether [`listed`] has queued all it had.
@@ -957,6 +971,7 @@ fn progress() {
     const SHOWN_FROM: u64 = 10;
     let spawned = std::thread::Builder::new().name("larp-pipelines-progress".into()).spawn(|| {
         // What was finished when the batch began, and since when the queue is empty.
+        let began = Instant::now();
         let mut batch_from = FINISHED.load(Ordering::Relaxed);
         let mut empty_since: Option<Instant> = None;
         let mut shown: Option<(u64, u64)> = None;
@@ -970,7 +985,20 @@ fn progress() {
                 let since = *empty_since.get_or_insert_with(Instant::now);
                 if hold && LISTED_QUEUED.load(Ordering::Relaxed) && since.elapsed() >= HOLD_EMPTY {
                     HOLD.store(false, Ordering::Relaxed);
-                    tracing::info!(made, "pipelines: every queued one is made, the title gets its input");
+                    let (loaded_with_blob, made_without_a_blob, no_entry_or_damaged, refused) =
+                        super::blobs::split();
+                    tracing::info!(
+                        made,
+                        loaded_with_blob,
+                        made_without_a_blob,
+                        no_entry_or_damaged,
+                        refused,
+                        passed_over = super::blobs::PASSED_OVER.load(Ordering::Relaxed),
+                        s = format_args!("{:.1}", began.elapsed().as_secs_f64()),
+                        "pipelines: every queued one is made, the title gets its input (created from their cached \
+                         blob and compiled without one, entries absent or damaged, blobs the host refused, and \
+                         creations passed over because their blob was on disk, since the start)"
+                    );
                 }
                 if !HOLD.load(Ordering::Relaxed) {
                     batch_from = FINISHED.load(Ordering::Relaxed);

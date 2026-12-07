@@ -1,3 +1,18 @@
 /target
 **/*.rs.bk
+.build-logs/
+cache/
+.freebuff/
+logs/
+*.log
 
+# cargo build artifacts (regenerable)
+bin/build/
+bin/deps/
+bin/.fingerprint/
+bin/.fingerprint*
+bin/.cargo-*
+bin/.rustc_info.json
+bin/larp.d
+bin/larp.pdb
+src/target/

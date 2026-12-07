@@ -14,15 +14,15 @@
 //!   played, and let go on pause menus, the map, the F10 menu, the title's
 //!   own menus, when the window loses focus, and with F6 (F6 again, or a
 //!   click in the window, takes it back);
-//! - the mouse buttons by seat: on foot, as a passenger and flying, left =
-//!   RT (fire), right = LT (aim); driving, left = RB, right = LB; middle = R3
-//!   everywhere;
-//! - the keys: Darner's stand-in table (WASD move, I/J/K/L look, Z/C
-//!   triggers, Space, R, Shift and Ctrl, the letters by where they are on
-//!   the keyboard) plus `bindings.ini` (`LARP_MNK_BINDINGS`, Darner's file
-//!   format; Darner's own default when unset): a key the file binds drives
-//!   only what the file says. `LARP_BINDINGS_ONLY=1`: the file's keys alone.
-//!   In the driver's seat W and S are throttle and brake (RT, LT);
+//! - the mouse buttons: on foot, as a passenger and flying, left = RT (fire),
+//!   right = LT (aim); in a vehicle the same, left = RT (accelerate), right = LT
+//!   (brake and reverse); middle = R3 everywhere;
+//! - the keys: the victory-scarlett-3070 keybinds (`keybinds.txt`): WASD move,
+//!   I/J/K/L look, Z/C triggers, Space, R, Tab, Q, Shift, Ctrl and the arrows,
+//!   the letters by where they are on the keyboard; `bindings.ini`
+//!   (`LARP_MNK_BINDINGS`) replaces them, Darner's file format: a key the file
+//!   binds drives only what the file says. `LARP_BINDINGS_ONLY=1`: the file's
+//!   keys alone. In the driver's seat W and S are throttle and brake (RT, LT);
 //! - the weapon wheel: while it is open the mouse pushes the right stick
 //!   toward where it moves (`LARP_WHEEL_SENS`, default 0.008).
 //!
@@ -244,7 +244,9 @@ const AXES: [&str; 10] = [
     "LookUp",
 ];
 
-/// Darner's own `bindings.ini`, for when `LARP_MNK_BINDINGS` names none.
+/// The built-in `bindings.ini`, for when `LARP_MNK_BINDINGS` names none: the
+/// victory-scarlett-3070 keybinds (`keybinds.txt`). The triggers are the mouse
+/// buttons, so they name no key the stand-in table would lose.
 const DEFAULT_BINDINGS: &str = "\
 Sensitivity = 0.135
 MoveUp = W
@@ -253,20 +255,20 @@ MoveLeft = A
 MoveRight = D
 RT = Mouse1
 LT = Mouse2
-A = Shift, Enter
+A = Space, Enter
 B = R, Backspace
-X = Space
+X = X
 Y = F
 LB = Tab
 RB = Q
-LS = Ctrl
-RS = Mouse3
+LS = Shift
+RS = Ctrl
 Menu = Esc
-View = V
+View = V, M
 DpadUp = Up
-DpadDown = Down
+DpadDown = Down, Alt
 DpadLeft = Left
-DpadRight = Right
+DpadRight = Right, E
 ";
 
 struct Bindings {
@@ -807,13 +809,11 @@ fn mouse_pad(seat: VehicleSeat) -> PadState {
         pad.buttons |= RIGHT_STICK;
     }
     if seat == VehicleSeat::Driver {
+        // keybinds.txt: the left button is RT and the right one LT, in a
+        // vehicle as on foot; the handbrake (RB) and cover (LB) are Q and Tab.
         if !wheel {
-            if rmb {
-                pad.buttons |= LEFT_SHOULDER;
-            }
-            if lmb {
-                pad.buttons |= RIGHT_SHOULDER;
-            }
+            pad.left_trigger = if rmb { 1.0 } else { 0.0 };
+            pad.right_trigger = if lmb { 1.0 } else { 0.0 };
         }
     } else {
         pad.left_trigger = if rmb { 1.0 } else { 0.0 };
@@ -856,17 +856,22 @@ mod tests {
     }
 
     #[test]
-    fn darners_default_file_parses() {
+    fn the_default_file_parses() {
         let b = parse(DEFAULT_BINDINGS).unwrap();
-        assert!(b.buttons.contains(&(0x20, X)));
+        assert!(b.buttons.contains(&(0x20, A))); // Space is A
+        assert!(b.buttons.contains(&(b'X', X))); // X is X
+        assert!(b.buttons.contains(&(b'F', Y))); // F enters and leaves a vehicle
+        assert!(b.buttons.contains(&(0x09, LEFT_SHOULDER))); // Tab is the wheel
+        assert!(b.buttons.contains(&(0x10, LEFT_STICK))); // Shift sprints
+        assert!(b.buttons.contains(&(0x11, RIGHT_STICK))); // Ctrl crouches
         assert_eq!(b.axes[5], vec![b'W']);
     }
 
     #[test]
     fn a_bound_key_drives_only_its_binding() {
-        // Space is A in the table and X in the file: X alone.
-        let pad = stand_in_pad(&held(&[0x20]), VehicleSeat::None);
-        assert_eq!(pad.buttons, X);
+        // Tab is the table's View and the file's LB: LB alone.
+        let pad = stand_in_pad(&held(&[0x09]), VehicleSeat::None);
+        assert_eq!(pad.buttons, LEFT_SHOULDER);
     }
 
     #[test]

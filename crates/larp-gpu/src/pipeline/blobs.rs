@@ -446,6 +446,19 @@ static REFUSED: Mutex<BTreeMap<i32, u64>> = Mutex::new(BTreeMap::new());
 /// Pipelines not created because their entry was there ([`unless_on_disk`]).
 pub(crate) static PASSED_OVER: AtomicU64 = AtomicU64::new(0);
 
+/// How this run made its pipelines so far, for the start's "every queued one is
+/// made" line: created from their blob, compiled without one, entries absent or
+/// damaged, and blobs the host refused (another driver, adapter or vkd3d-proton
+/// build). The last two of the four are why a start after the first still compiles
+/// instead of reading the cache.
+pub(crate) fn split() -> (u64, u64, u64, u64) {
+    let loaded: u64 = COUNTS.with_blob.iter().map(Timed::n).sum();
+    let made: u64 = COUNTS.without.iter().map(Timed::n).sum();
+    let missing = COUNTS.absent.load(Relaxed) + COUNTS.damaged.load(Relaxed);
+    let refused = REFUSED.lock().unwrap_or_else(|e| e.into_inner()).values().sum();
+    (loaded, made, missing, refused)
+}
+
 /// Blobs handed to the writer and not on disk yet, by name: a second
 /// pipeline of the same name meanwhile is given this one.
 static QUEUED: Mutex<Option<HashMap<String, Arc<[u8]>>>> = Mutex::new(None);

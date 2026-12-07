@@ -1,13 +1,14 @@
 # Mouse and keyboard for larp (CNF), ported from Darner
 
 Native **1:1 mouse aiming** and **keyboard key prompts** for larp, off by default (`LARP_MNK=1`
-turns them on). The code is Darner's (TrustNo1, GPL-3.0), moved into larp and wired to its input,
-window and start-up code.
+turns them on; the pack's `options.ini` does it with `mouse_keyboard = 1`, which `bin\launch.ps1`
+hands on as `LARP_MNK`). The code is Darner's (TrustNo1, GPL-3.0), moved into larp and wired to its
+input, window and start-up code; the key list is the victory-scarlett-3070 one (`keybinds.txt`).
 
 ## What it adds
 
-Everything is **off by default**. It only switches on with `LARP_MNK=1`, so nothing changes
-for anyone who doesn't set it.
+Everything is **off by default**. It only switches on with `LARP_MNK=1` (or `options.ini`'s
+`mouse_keyboard = 1`), so nothing changes for anyone who doesn't ask for it.
 
 - **1:1 mouse aiming.** The mouse turns the game's own camera directly, the way Darner does:
   - It hooks `look_pull` at `0x140e4e3d0` (build 1.0.2.1) and adds the raw mouse motion to the
@@ -23,20 +24,23 @@ for anyone who doesn't set it.
   - the F10 menu is open;
   - the window loses focus;
   - the player presses **F6** (F6 again, or a click in the window, takes it back).
-- **Mouse buttons by seat** (read from the game's entity state):
+- **Mouse buttons** (the seat decides, read from the game's entity state):
 
   | Seat | Left | Right | Middle |
   |---|---|---|---|
   | On foot, passenger, flying | RT (fire) | LT (aim) | R3 |
-  | Driving | RB | LB | R3 |
+  | Driving | RT (accelerate) | LT (brake, reverse) | R3 |
 
-- **Keys.**
-  - Darner's stand-in table: WASD move, I/J/K/L look, Z/C triggers, Space, R, Shift and Ctrl.
-    Letters are read by their position on the keyboard, so AZERTY works.
-  - Plus a `bindings.ini` in Darner's format (`LARP_MNK_BINDINGS=<path>`; Darner's default
-    file is built in). A key the file binds drives only its binding.
+  As in `keybinds.txt`: the handbrake (RB) and cover (LB) are the keys `Q` and `Tab`.
+
+- **Keys** (the victory-scarlett-3070 keybinds, `keybinds.txt`):
+  - WASD move (in the driver's seat W and S are throttle and brake), I/J/K/L look, Z/C triggers,
+    Space/Enter, R/Backspace, X, F, Tab, Q, Shift, Ctrl, Esc, V/M and the arrows. Letters are read
+    by their position on the keyboard, so AZERTY works.
+  - Plus a `bindings.ini` in Darner's format (`LARP_MNK_BINDINGS`; the pack sets it to
+    `bindings.ini` beside `options.ini`, and the file's list is built in when unset). A key the file
+    binds drives only its binding.
   - `LARP_BINDINGS_ONLY=1` uses the file's keys alone.
-  - In the driver's seat, W and S are throttle and brake (RT and LT).
   - The keyboard keeps pressing the pad even when a controller is in use.
 - **Weapon wheel.** While the wheel is open, the mouse pushes the right stick toward the
   direction it moves.
@@ -54,11 +58,11 @@ for anyone who doesn't set it.
 
 | Switch | Default | Meaning |
 |---|---|---|
-| `LARP_MNK` | off | `1` turns mouse and keyboard on |
+| `LARP_MNK` | off | `1` turns mouse and keyboard on (the pack's `options.ini`: `mouse_keyboard = 1`) |
 | `LARP_NATIVE_MOUSE` | on (with `LARP_MNK=1`) | `0` = keys only, no mouse camera |
 | `LARP_MOUSE_SENS` | `0.0015` | radians per mouse count (0.00005 to 0.05) |
 | `LARP_MOUSE_INVERT_Y` | off | `1` inverts up and down |
-| `LARP_MNK_BINDINGS` | Darner's defaults | path of a Darner-format `bindings.ini` |
+| `LARP_MNK_BINDINGS` | the built-in list (`bindings.ini`'s) | path of a Darner-format `bindings.ini` |
 | `LARP_BINDINGS_ONLY` | off | `1` = only the file's keys |
 | `LARP_WHEEL_SENS` | `0.008` | stick push per mouse count on the weapon wheel |
 | `LARP_PROMPTS` | `auto` | `auto`: keys when `LARP_MNK=1`, else Xbox; `keys` or `xbox` force one |
@@ -96,8 +100,8 @@ Build it as usual (Rust 1.98.1, Visual Studio 2022 C++ tools, the Windows SDK's 
 cargo build --release --locked -p larp
 ```
 
-No new outside crates are needed. Start `larp.exe` the usual way (for example `bin\launch.ps1`),
-with this set first:
+No new outside crates are needed. Start `larp.exe` the usual way (for example `bin\launch.ps1`,
+which reads `options.ini` and sets the switches), with this set first when it is started by hand:
 
 ```
 $env:LARP_MNK = '1'

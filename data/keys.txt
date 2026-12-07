@@ -1,0 +1,72 @@
+# VIctory keys. Change the keys on the right of '='; save; the running title
+# takes them within a second. Several keys: separate them with commas.
+# Keys: letters, digits, F1 to F11, Shift, RightShift, Ctrl, RightCtrl,
+# RightAlt, Space, Enter, Esc, Tab, CapsLock, Backspace, Insert, Delete, Home,
+# End, PageUp, PageDown, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Comma,
+# Period, Slash, Semicolon, Minus, Backquote, LeftClick, RightClick,
+# MiddleClick, Mouse4, Mouse5. The mouse's motion is always the right stick.
+# Left Alt gives the mouse back and cannot be used. Delete this file to get
+# the one VIctory comes with again. F1 in the game opens the Controls menu,
+# which writes this file.
+
+[general]
+# Switches between the two layouts below (the window's log says which).
+SWITCH = G
+
+[walk]
+MOVE_UP = W
+MOVE_DOWN = S
+MOVE_LEFT = A
+MOVE_RIGHT = D
+LT = RightClick, U
+RT = LeftClick, O
+A = Shift, Enter
+B = R, Backspace
+X = Space, X
+Y = F, Y
+LB = Tab, Mouse4
+RB = Q, Mouse5
+L3 = Ctrl, Z
+R3 = C, MiddleClick, H
+UP = ArrowUp, 1
+DOWN = ArrowDown, 2
+LEFT = ArrowLeft, 3
+RIGHT = ArrowRight, 4, E
+MENU = Esc, P
+VIEW = V
+LOOK_UP = I
+LOOK_DOWN = K
+LOOK_LEFT = J
+LOOK_RIGHT = L
+
+[drive]
+# W and S are the triggers (accelerate, brake), A and D steer.
+RT = W
+LT = S
+MOVE_LEFT = A
+MOVE_RIGHT = D
+MOVE_UP = ArrowUp
+MOVE_DOWN = ArrowDown
+LB = LeftClick, RightClick
+RB = Space
+A = Shift, Enter
+B = R, Backspace
+X = X
+Y = F, Y
+L3 = Ctrl, H
+R3 = C, MiddleClick
+UP = 1
+DOWN = 2
+LEFT = 3, ArrowLeft
+RIGHT = 4, E, ArrowRight
+MENU = Esc, P
+VIEW = V
+LOOK_UP = I
+LOOK_DOWN = K
+LOOK_LEFT = J
+LOOK_RIGHT = L
+
+[mouse]
+# The mouse turns the view (the right stick). SENSITIVITY: 0.1 to 10.
+SENSITIVITY = 1
+INVERT_Y = no
